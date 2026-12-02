@@ -1,0 +1,7 @@
+Heart attack prediction - run summary
+Dataset rows: 1319
+Train n: 1055, test n: 264
+Best model: Random Forest Classifier - test accuracy 0.9811 (259/264)
+All models (test accuracy): Random Forest Classifier 0.9811, Decision Tree Classifier 0.9773, Gradiant Boosting Classifier 0.9773, Ada Boost Classifier 0.9735, Logistic Regression 0.7992, Naive Bayes Classifier 0.7879
+Majority-class test accuracy: 0.6174
+Seed: 42 (split); the six models carry no seed in this notebook, so a re-run can shift their scores slightly.

@@ -1,0 +1,8 @@
+feature,corr_with_target
+Age,0.2381
+Troponin,0.2294
+CK-MB,0.2177
+Blood sugar,-0.0331
+Systolic blood pressure,-0.0208
+Diastolic blood pressure,-0.0097
+Heart rate,0.0069

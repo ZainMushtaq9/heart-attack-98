@@ -1,0 +1,9 @@
+feature,importance
+Troponin,0.5788
+CK-MB,0.2719
+Age,0.0516
+Blood sugar,0.0254
+Systolic blood pressure,0.0245
+Diastolic blood pressure,0.0214
+Heart rate,0.0155
+Gender,0.0109

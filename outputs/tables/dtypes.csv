@@ -1,0 +1,10 @@
+column,dtype,non_null,unique
+Age,int64,1319,75
+Gender,int64,1319,2
+Heart rate,int64,1319,79
+Systolic blood pressure,int64,1319,116
+Diastolic blood pressure,int64,1319,73
+Blood sugar,float64,1319,244
+CK-MB,float64,1319,700
+Troponin,float64,1319,352
+Result,int64,1319,2

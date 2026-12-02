@@ -1,0 +1,31 @@
+model,fold,accuracy
+Random Forest Classifier,1,0.9858
+Random Forest Classifier,2,0.9716
+Random Forest Classifier,3,0.9905
+Random Forest Classifier,4,0.9953
+Random Forest Classifier,5,1.0
+Decision Tree Classifier,1,0.9905
+Decision Tree Classifier,2,0.9953
+Decision Tree Classifier,3,0.9858
+Decision Tree Classifier,4,1.0
+Decision Tree Classifier,5,1.0
+Ada Boost Classifier,1,0.9858
+Ada Boost Classifier,2,0.981
+Ada Boost Classifier,3,0.9716
+Ada Boost Classifier,4,0.9953
+Ada Boost Classifier,5,1.0
+Logistic Regression,1,0.7962
+Logistic Regression,2,0.7393
+Logistic Regression,3,0.8009
+Logistic Regression,4,0.8578
+Logistic Regression,5,0.8531
+Gradiant Boosting Classifier,1,0.9858
+Gradiant Boosting Classifier,2,0.9668
+Gradiant Boosting Classifier,3,0.981
+Gradiant Boosting Classifier,4,0.9953
+Gradiant Boosting Classifier,5,1.0
+Naive Bayes Classifier,1,0.7678
+Naive Bayes Classifier,2,0.7299
+Naive Bayes Classifier,3,0.9052
+Naive Bayes Classifier,4,0.8199
+Naive Bayes Classifier,5,0.7915

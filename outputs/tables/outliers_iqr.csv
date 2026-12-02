@@ -1,0 +1,8 @@
+column,q1,q3,iqr,outlier_count,outlier_pct
+Age,47.0,65.0,18.0,7,0.53
+Heart rate,64.0,85.0,21.0,30,2.27
+Systolic blood pressure,110.0,143.0,33.0,32,2.43
+Diastolic blood pressure,62.0,81.0,19.0,12,0.91
+Blood sugar,98.0,169.5,71.5,92,6.97
+CK-MB,1.655,5.805,4.15,205,15.54
+Troponin,0.006,0.0855,0.0795,257,19.48

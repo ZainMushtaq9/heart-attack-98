@@ -1,0 +1,7 @@
+model,accuracy,precision_macro,recall_macro,f1_macro,roc_auc,test_n
+Random Forest Classifier,0.9811,0.9809,0.979,0.9799,0.9901,264
+Decision Tree Classifier,0.9773,0.9759,0.9759,0.9759,0.9759,264
+Gradiant Boosting Classifier,0.9773,0.9778,0.9741,0.9759,0.9886,264
+Ada Boost Classifier,0.9735,0.9711,0.9729,0.972,0.9923,264
+Logistic Regression,0.7992,0.7881,0.7847,0.7863,0.8941,264
+Naive Bayes Classifier,0.7879,0.818,0.8263,0.7877,0.934,264

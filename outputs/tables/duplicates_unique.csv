@@ -1,0 +1,10 @@
+column,unique,unique_pct,min,max
+Age,75,5.69,14.0,103.0
+Gender,2,0.15,0.0,1.0
+Heart rate,79,5.99,20.0,1111.0
+Systolic blood pressure,116,8.79,42.0,223.0
+Diastolic blood pressure,73,5.53,38.0,154.0
+Blood sugar,244,18.5,35.0,541.0
+CK-MB,700,53.07,0.321,300.0
+Troponin,352,26.69,0.001,10.3
+Result,2,0.15,0.0,1.0

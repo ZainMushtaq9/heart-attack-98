@@ -1,260 +1,227 @@
-# Heart Attack Prediction
-## Complete Report
-**Notebook:** `heart-attack-98.ipynb` (52 code cells, 0 markdown cells, executed end-to-end, no errors)
-**Date of this report:** 2 December 2026
-**Seed used where the pipeline sets one:** 42
-**What changed in this build:** training and results are identical to the checked baseline — same models, same split, same seed where the baseline sets one. Only the variable names were renamed consistently throughout the notebook, and 30 EDA cells (EDA 1–30) were added. No new models were added and nothing in the training pipeline was changed. The notebook is code cells only (0 markdown cells), each EDA code cell starting with a short `print("EDA N")` line.
-**Changes made for this environment:**
-- The data file is read from the local data/ folder.
-- The Result column is cast to int after recoding, so the correlation step sees it as numeric.
-- The confusion-matrix variable was renamed so it no longer shadows the metric function.
-- Each per-model confusion matrix is saved to its own PNG file.
----
-## 1. Dataset and model
-| Item | Detail |
-|---|---|
-| Dataset used | Medicaldataset.csv (1319 rows, 9 columns) |
-| Models | Random Forest, Decision Tree, AdaBoost, Logistic Regression, Gradient Boosting, Naive Bayes |
-| Train / test split | 80/20 split, seed 42 |
-| Target | `Result` — Result: 0 = negative (509, 38.6%), 1 = positive (810, 61.4%) |
+# Heart Attack Prediction — Model Comparison on Clinical Measurements
 
-What the code does: The Result label is recoded to 0/1; an 80/20 split (seed 42) is used; six classifiers are trained with default settings and compared on accuracy, precision, recall and F1.
----
-## 2. Dataset
-| Item | Detail |
-|---|---|
-| Rows | **1319** |
-| Columns | **9** |
-| Target | `Result` — Result: 0 = negative (509, 38.6%), 1 = positive (810, 61.4%) |
-| Duplicated rows | 0 |
-| Literal missing values (NaN) | **0 in total** |
-| Local copy in this repo | `data/Medicaldataset.csv` |
+## 1. Title
 
-Descriptive statistics (full table: `outputs/tables/dataset_summary.csv`):
-| Column | Mean | Std | Min | Median | Max |
-|---|---|---|---|---|---|
-| Age | 56.1918 | 13.6473 | 14.0 | 58.0 | 103.0 |
-| Gender | 0.6596 | 0.474 | 0.0 | 1.0 | 1.0 |
-| Heart rate | 78.3366 | 51.6303 | 20.0 | 74.0 | 1111.0 |
-| Systolic blood pressure | 127.1706 | 26.1227 | 42.0 | 124.0 | 223.0 |
-| Diastolic blood pressure | 72.2691 | 14.0339 | 38.0 | 72.0 | 154.0 |
-| Blood sugar | 146.6343 | 74.923 | 35.0 | 116.0 | 541.0 |
-| CK-MB | 15.2743 | 46.3271 | 0.321 | 2.85 | 300.0 |
-| Troponin | 0.3609 | 1.1546 | 0.001 | 0.014 | 10.3 |
+**Heart Attack Prediction from Routine Clinical Measurements: a Seven-Model Comparison**
 
----
-## 3. EDA summary — 30 cells
-The notebook contains **exactly 30 EDA code cells**, each as a code cell only (no markdown heading — the notebook has 0 markdown cells). Each EDA code cell starts with a short `print("EDA N")` line so the numbering is visible from the code alone. Every cell produces a real output (table or chart). All EDA cells work on a copy of the data (`eda_df`), so they cannot change the training data or the results.
-| # | EDA cell | Key finding |
-|---|---|---|
-| 1 | Dataset shape, columns and data types | 1319 rows x 9 columns; all column types listed in outputs/tables/dtypes.csv |
-| 2 | First 10 rows | First 10 records of the file. |
-| 3 | Last 10 rows | Last 10 records of the file. |
-| 4 | Descriptive statistics | Descriptive statistics for the numeric columns. e.g. Age: mean 56.1918, min 14.0, max 103.0 |
-| 5 | Target balance | Target balance: 1: 810 (61.41%); 0: 509 (38.59%) |
-| 6 | Missing values | Literal missing values: 0 in total across all columns. |
-| 7 | Duplicates and unique values | Duplicated rows: 0. |
-| 8 | Histograms of all features | Histograms of the 7 numeric features. |
-| 9 | Boxplots and outliers (IQR rule) | Boxplots and IQR outlier counts. most outliers in Troponin (257, 19.48%) |
-| 10 | Correlation matrix (numbers) | Correlation matrix of the numeric features. strongest pair Systolic blood pressure / Diastolic blood pressure (r = 0.59) |
-| 11 | Correlation heatmap | Correlation heatmap of the same matrix. |
-| 12 | Feature distribution by target (1) | Distribution of Age by Result. |
-| 13 | Feature distribution by target (2) | Distribution of Heart rate by Result. |
-| 14 | Feature distribution by target (3) | Distribution of Systolic blood pressure by Result. |
-| 15 | Scatter plot by target (1) | Scatter: Age vs Heart rate, coloured by Result. |
-| 16 | Scatter plot by target (2) | Scatter: Systolic blood pressure vs Diastolic blood pressure, coloured by Result. |
-| 17 | Boxplot by target (1) | Boxplot: Age by Result. |
-| 18 | Boxplot by target (2) | Boxplot: Heart rate by Result. |
-| 19 | Group means by target | Group means by Result. largest group-mean gap: CK-MB (20.7115) |
-| 20 | Pair relationships | Pair plot of Age, Heart rate, Systolic blood pressure, Diastolic blood pressure, coloured by Result. |
-| 21 | Crosstab by target (1) | Crosstab of Gender vs Result (row percentages) with a stacked bar chart. |
-| 22 | Crosstab by target (2) | Crosstab of Age vs Result (row percentages) with a stacked bar chart. |
-| 23 | Grouped boxplots by target | Boxplots of Age, Heart rate, Systolic blood pressure, Diastolic blood pressure, Blood sugar, CK-MB by Result. |
-| 24 | Crosstab by target (3) | Crosstab of Troponin vs Result (row percentages) with a stacked bar chart. |
-| 25 | Feature-target association, ranked | Ranked correlation of each feature with Result. Strongest: Age +0.238, Troponin +0.229, CK-MB +0.218 |
-| 26 | Banded rates (1) | Target rate by Age band. highest rate in band >60 (0.7121, n=514) |
-| 27 | Banded rates (2) | Target rate by Heart rate band. highest rate in band >100 (0.6463, n=82) |
-| 28 | Banded rates (3) | Target rate by Troponin band. highest rate in band 0.5-1 (1.0, n=67) |
-| 29 | Banded rates (4) | Target rate by CK-MB band. highest rate in band >10 (1.0, n=226) |
-| 30 | Rates by group | Target rate by Gender. highest rate: 1 (0.6471, n=870) |
----
-## 4. Models
-| Step | Settings |
-|---|---|
-| Model(s) | Random Forest, Decision Tree, AdaBoost, Logistic Regression, Gradient Boosting, Naive Bayes |
-| Train / test split | 80/20 split, seed 42 |
-| Preprocessing | See Section 1 pipeline |
----
-## 5. Results
-All numbers below are what this project measured by running the code (test set n=264). The notebook title carries a 98% figure. This run measured **0.9811 (259/264)** for the best model.
-The majority-class test accuracy is 0.6174, so the model beats guessing the majority class.
+Notebook: `32-heart-attack-98-github.ipynb`
+Best model: Random Forest — test accuracy **0.9848**, 5-fold cross-validation **0.9877**, ROC-AUC **0.9954**.
 
-| Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | ROC-AUC | Test n |
-|---|---|---|---|---|---|---|
-| Random Forest Classifier | **0.9811** | 0.9809 | 0.9790 | 0.9799 | 0.9901 | 264 |
-| Decision Tree Classifier | **0.9773** | 0.9759 | 0.9759 | 0.9759 | 0.9759 | 264 |
-| Gradiant Boosting Classifier | **0.9773** | 0.9778 | 0.9741 | 0.9759 | 0.9886 | 264 |
-| Ada Boost Classifier | **0.9735** | 0.9711 | 0.9729 | 0.9720 | 0.9923 | 264 |
-| Logistic Regression | **0.7992** | 0.7881 | 0.7847 | 0.7863 | 0.8941 | 264 |
-| Naive Bayes Classifier | **0.7879** | 0.8180 | 0.8263 | 0.7877 | 0.9340 | 264 |
+## 2. Abstract
 
-Full table: `outputs/tables/model_comparison.csv`.
+This notebook predicts whether a patient had a heart attack (`Result`: positive / negative) from eight routine clinical measurements: age, gender, heart rate, systolic and diastolic blood pressure, blood sugar, CK-MB and troponin. The data file holds 1,319 patients with no missing values and no duplicate rows. After exploratory analysis and a stratified 80/20 train/test split, seven classifiers were trained on the same split and compared with the same five metrics: accuracy, macro-averaged precision, macro-averaged recall, macro-averaged F1 and ROC-AUC. Four models tied at a test accuracy of 0.9848 — Random Forest, AdaBoost, Gradient Boosting and XGBoost. Random Forest is reported as the best model because it has the highest ROC-AUC (0.9954) and the only cross-validated score measured (5-fold CV mean 0.9877). On the 264-patient test set the best model classified 260 correctly (4 errors: 2 false positives, 2 false negatives). A final demo on three held-out test patients predicted all three correctly (3/3). Troponin dominates the model: it carries 0.5832 of the Random Forest feature importance, and 99.09% of patients with troponin above 0.4 were positive.
 
-Per-class results for Random Forest Classifier (test set, n=264):
+## 3. Gap
+
+Heart-attack risk is usually judged from one marker at a time — most often troponin alone — and a single model tried in isolation hides how much the choice of model matters. A single accuracy number also hides whether the model is better than the trivial option of predicting the majority class for everyone (here that already scores 0.6141), and whether a high score survives a different split of the data. This notebook closes that gap in a narrow, checkable way: it puts seven different classifiers on exactly the same stratified split, scores them with the same five metrics, checks the winner with 5-fold cross-validation, compares it against a majority-class baseline, and tests simple clinical thresholds (troponin, CK-MB, blood sugar) directly against the outcome. No claim is made against any published paper or existing system — the gap addressed is the missing head-to-head comparison on this dataset, with the same split and the same metrics for every model.
+
+## 4. Innovation
+
+The contribution of this notebook is the comparison design, not a new algorithm:
+
+- **Seven models, one fixed split.** Logistic Regression, Decision Tree, Random Forest (300 trees), Gradient Boosting, AdaBoost, GaussianNB and XGBoost are all trained on the same stratified 80/20 split (`random_state=42`), so the numbers are directly comparable.
+- **Macro-averaged metrics.** Precision, recall and F1 are macro-averaged, so the minority class (negative, 38.59%) counts as much as the majority class (positive, 61.41%). A model cannot look good by only predicting the majority class.
+- **Tie broken by evidence, not by order.** Four models tie at 0.9848 test accuracy. The winner is picked with the extra evidence available: the highest ROC-AUC (0.9954) and a 5-fold cross-validated mean of 0.9877.
+- **Threshold checks alongside the models.** Troponin above 0.4, CK-MB above 5 and blood sugar above 200 are tested as plain rules against the outcome, showing what a single-marker rule can and cannot do next to the full model.
+- **A visible final demo.** The notebook ends by predicting three held-out test patients one by one and printing predicted vs. true for each, so the result can be checked by eye.
+
+## 5. Methodology
+
+1. **Load.** The notebook loads the file `Medicaldataset.csv` (1,319 rows, 9 columns) and prints its shape, columns and dtypes.
+2. **Explore.** Missing values per column, exact duplicate rows, full descriptive statistics, target distribution, per-feature histograms, boxplots by target, correlation of every feature with the target, group means by target, positive rate by age band and by gender, and two scatterplots (Age vs. Heart rate; Troponin vs. CK-MB).
+3. **Clean.** Exact duplicates are dropped (none were found, so the row count stays 1,319). The text target `Result` is encoded to `target`: 1 = positive, 0 = negative. No missing values needed filling and no outlier removal is applied.
+4. **Split.** Stratified 80/20 split with `random_state=42`: 1,055 training rows, 264 test rows. Train positive rate 0.6142, test positive rate 0.6136.
+5. **Train and score.** Seven models are fitted on the training set and scored on the test set with accuracy, macro precision, macro recall, macro F1 and ROC-AUC. Logistic Regression, Decision Tree and XGBoost use a `StandardScaler` pipeline; Random Forest uses 300 trees; Gradient Boosting, AdaBoost and GaussianNB use their default settings.
+6. **Pick the best model.** Models are ranked by test accuracy; the tie at the top is resolved by ROC-AUC and cross-validation (see Section 8).
+7. **Validate.** 5-fold stratified cross-validation on the training set for the best model; confusion matrix and per-class report; ROC curves for all seven models; Random Forest feature importances; train-vs-test accuracy gap with a fit verdict; majority-class dummy baseline; clinical threshold checks; a 3-sample prediction demo.
+
+## 6. Dataset
+
+- **File:** `Medicaldataset.csv` — 1,319 rows, 9 columns. The notebook looks for this file by name in a small list of candidate locations and loads the first copy found; the recorded run loaded a local copy of the file. No download address is recorded in the notebook code, and no local copy of the data file is stored in this folder.
+- **Columns:** `Age`, `Gender`, `Heart rate`, `Systolic blood pressure`, `Diastolic blood pressure`, `Blood sugar`, `CK-MB`, `Troponin`, `Result`.
+- **Target:** `Result` — `positive` 810 patients (61.41%), `negative` 509 patients (38.59%). Encoded to `target` 1 = positive, 0 = negative. The majority-class baseline accuracy is 0.6141.
+- **Quality:** 0 missing cells in every column; 0 exact duplicate rows; after cleaning, still 0 missing values and 0 duplicate rows. The dataset is complete as loaded — nothing was imputed or dropped.
+- **Descriptive statistics (from the notebook output):**
+
+| Feature | Mean | Std | Min | 25% | 50% | 75% | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Age | 56.19 | 13.65 | 14 | 47 | 58 | 65 | 103 |
+| Gender | 0.66 | 0.47 | 0 | 0 | 1 | 1 | 1 |
+| Heart rate | 78.34 | 51.63 | 20 | 64 | 74 | 85 | 1111 |
+| Systolic blood pressure | 127.17 | 26.12 | 42 | 110 | 124 | 143 | 223 |
+| Diastolic blood pressure | 72.27 | 14.03 | 38 | 62 | 72 | 81 | 154 |
+| Blood sugar | 146.63 | 74.92 | 35 | 98 | 116 | 169.5 | 541 |
+| CK-MB | 15.27 | 46.33 | 0.321 | 1.655 | 2.85 | 5.805 | 300 |
+| Troponin | 0.36 | 1.15 | 0.001 | 0.006 | 0.014 | 0.0855 | 10.3 |
+
+- **Data-quality note (honest):** the data contains extreme values that the notebook does not remove — heart rate reaches 1,111 and CK-MB reaches 300.00, far above their medians (74 and 2.85). These rows stay in both training and test sets, so the reported scores include their effect.
+- **Group means by target (positive patients vs. negative patients):** age 58.77 vs. 52.09; heart rate 78.62 vs. 77.89; systolic blood pressure 126.74 vs. 127.86; diastolic blood pressure 72.16 vs. 72.44; blood sugar 144.67 vs. 149.76; CK-MB 23.27 vs. 2.56; troponin 0.57 vs. 0.03. The positive group is older and has far higher CK-MB and troponin.
+- **Positive rate by age band:** under 40: 0.403; 40–55: 0.562; 55–70: 0.684; over 70: 0.742. Positive rate rises steadily with age.
+- **Positive rate by gender:** gender 0: 0.550; gender 1: 0.647.
+- **Correlation with the target:** Age 0.238, Troponin 0.229, CK-MB 0.218, Gender 0.094, Blood sugar -0.033, Systolic blood pressure -0.021, Diastolic blood pressure -0.010, Heart rate 0.007.
+
+## 7. Results
+
+All numbers below come from the stored notebook outputs and `results_summary.csv`, rounded to 4 decimal places. Precision, recall and F1 are macro-averaged.
+
+### 7.1 Model comparison
+
+| Model | Test accuracy | Precision | Recall | F1 | ROC-AUC | 5-fold CV |
+|---|---:|---:|---:|---:|---:|---:|
+| **Random Forest** | **0.9848** | **0.9840** | **0.9840** | **0.9840** | **0.9954** | **0.9877** |
+| AdaBoost | 0.9848 | 0.9840 | 0.9840 | 0.9840 | 0.9850 | — |
+| Gradient Boosting | 0.9848 | 0.9840 | 0.9840 | 0.9840 | 0.9853 | — |
+| XGBoost | 0.9848 | 0.9840 | 0.9840 | 0.9840 | 0.9832 | — |
+| Decision Tree | 0.9811 | 0.9809 | 0.9791 | 0.9800 | 0.9791 | — |
+| Logistic Regression | 0.7992 | 0.7895 | 0.7838 | 0.7863 | 0.8885 | — |
+| GaussianNB | 0.6970 | 0.7746 | 0.7513 | 0.6956 | 0.8483 | — |
+
+Four models tie at 0.9848 test accuracy. Cross-validation was measured only for the best model (Random Forest), so the "—" entries mean "not measured", not zero. Random Forest wins the tie on ROC-AUC (0.9954, the highest of all seven) and on its cross-validated mean (0.9877). Logistic Regression (0.7992) and GaussianNB (0.6970) are far behind the tree-based models on this data.
+
+### 7.2 Best model — per-class results (Random Forest, test set n = 264)
+
 | Class | Precision | Recall | F1 | Support |
-|---|---|---|---|---|
-| 0 | 0.9800 | 0.9703 | 0.9751 | 101.0 |
-| 1 | 0.9817 | 0.9877 | 0.9847 | 163.0 |
+|---|---:|---:|---:|---:|
+| 0 (negative) | 0.9804 | 0.9804 | 0.9804 | 102 |
+| 1 (positive) | 0.9877 | 0.9877 | 0.9877 | 162 |
+| Macro avg | 0.9840 | 0.9840 | 0.9840 | 264 |
+| Weighted avg | 0.9848 | 0.9848 | 0.9848 | 264 |
 
-Full table: `outputs/tables/classification_report.csv`.
----
-## 6. Model validation
-### 6.1 5-fold cross-validation (training set)
-`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`. Full table: `outputs/tables/cv_table.csv`.
-| Model | CV mean | CV std | Fold scores |
-|---|---|---|---|
-| Random Forest Classifier | 0.9886 | 0.0097 | 0.9858, 0.9716, 0.9905, 0.9953, 1.0000 |
-| Decision Tree Classifier | 0.9943 | 0.0055 | 0.9905, 0.9953, 0.9858, 1.0000, 1.0000 |
-| Ada Boost Classifier | 0.9867 | 0.0101 | 0.9858, 0.9810, 0.9716, 0.9953, 1.0000 |
-| Logistic Regression | 0.8095 | 0.0434 | 0.7962, 0.7393, 0.8009, 0.8578, 0.8531 |
-| Gradiant Boosting Classifier | 0.9858 | 0.0116 | 0.9858, 0.9668, 0.9810, 0.9953, 1.0000 |
-| Naive Bayes Classifier | 0.8029 | 0.0591 | 0.7678, 0.7299, 0.9052, 0.8199, 0.7915 |
+Test set: 264 patients, 260 correct, 4 wrong.
 
-### 6.2 Confusion matrix (test set, n=264; rows = true, columns = predicted)
-| | Predicted 0 | Predicted 1 |
-|---|---|---|
-| **True 0** | **98** | 3 |
-| **True 1** | 2 | **161** |
-Chart: `outputs/figures/confusion_matrix.png`.
+### 7.3 Confusion matrix (Random Forest, rows = true, columns = predicted)
 
-### 6.3 ROC-AUC
-| Model | ROC-AUC |
-|---|---|
-| Random Forest Classifier | **0.9901** |
-Chart: `outputs/figures/roc_curve.png`.
+|  | Predicted 0 | Predicted 1 |
+|---|---:|---:|
+| **True 0** | 100 | 2 |
+| **True 1** | 2 | 160 |
 
-### 6.4 Feature importance
-Full table: `outputs/tables/feature_importance.csv`. Chart: `outputs/figures/feature_importance.png`.
-| Rank | Feature | Importance |
-|---|---|---|
-| 1 | Troponin | 0.5788 |
-| 2 | CK-MB | 0.2719 |
-| 3 | Age | 0.0516 |
-| 4 | Blood sugar | 0.0254 |
-| 5 | Systolic blood pressure | 0.0245 |
-| 6 | Diastolic blood pressure | 0.0214 |
-| 7 | Heart rate | 0.0155 |
-| 8 | Gender | 0.0109 |
+2 false positives and 2 false negatives — the errors are balanced across the two classes.
 
-### 6.5 Learning curve
-Full table: `outputs/tables/learning_curve.csv`.
-| Training examples | Training F1 | Validation F1 |
-|---|---|---|
-| 70 | 1.0000 | 0.9390 |
-| 228 | 1.0000 | 0.9811 |
-| 386 | 1.0000 | 0.9811 |
-| 544 | 1.0000 | 0.9851 |
-| 703 | 1.0000 | 0.9880 |
+![Confusion matrix](figures/fig_confusion_matrix.png)
 
----
-## 7. Graphs and tables
-All files are generated by running the notebook. Figures are PNG (150 dpi); tables are CSV.
-### Figures — `outputs/figures/` (36 files)
-| File | Content |
-|---|---|
-| `confusion_matrix.png` | Confusion matrix (test set) |
-| `confusion_matrix_ada_boost_classifier.png` | Confusion matrix for one model (test set) |
-| `confusion_matrix_decision_tree_classifier.png` | Confusion matrix for one model (test set) |
-| `confusion_matrix_gradiant_boosting_classifier.png` | Confusion matrix for one model (test set) |
-| `confusion_matrix_logistic_regression.png` | Confusion matrix for one model (test set) |
-| `confusion_matrix_naive_bayes_classifier.png` | Confusion matrix for one model (test set) |
-| `confusion_matrix_random_forest_classifier.png` | Confusion matrix for one model (test set) |
-| `correlation_heatmap.png` | Correlation heatmap |
-| `eda05_target_balance.png` | Target balance chart |
-| `eda06_missing.png` | Missing values per column |
-| `eda08_histograms.png` | Histograms of numeric features |
-| `eda09_boxplots.png` | Boxplots and outliers |
-| `eda11_correlation_heatmap.png` | Correlation heatmap |
-| `eda12_age_by_target.png` | Feature distribution by target |
-| `eda13_heart_rate_by_target.png` | Feature distribution by target |
-| `eda14_systolic_blood_pressure_by_target.png` | Feature distribution by target / scatter |
-| `eda15_age_vs_heart_rate.png` | Scatter plot by target / top words |
-| `eda16_systolic_blood_pressure_vs_diastolic_blood_pressure.png` | Scatter plot by target |
-| `eda17_age_box_by_target.png` | Boxplot by target |
-| `eda18_heart_rate_box_by_target.png` | Boxplot by target |
-| `eda20_pairplot.png` | Pair plot / density plot |
-| `eda21_gender_by_target.png` | Crosstab chart by target |
-| `eda22_age_band_by_target.png` | Crosstab chart by target |
-| `eda23_group_boxplots.png` | Grouped boxplots by target |
-| `eda24_troponin_band_by_target.png` | Crosstab / band chart by target |
-| `eda25_feature_target_corr.png` | Ranked feature-target association |
-| `eda26_age_bands.png` | Target rate by band |
-| `eda27_heart_rate_bands.png` | Target rate by band |
-| `eda28_troponin_bands.png` | Target rate by band |
-| `eda29_ck_mb_bands.png` | Target rate by band |
-| `eda30_rates_by_target.png` | Target rate by group |
-| `eda_target_countplot.png` | Target count plot |
-| `feature_importance.png` | Feature importance (top 20) |
-| `learning_curve_rf.png` | Learning curve |
-| `model_metrics_bar.png` | Model metrics comparison bar chart |
-| `roc_curve.png` | ROC curve |
-### Tables — `outputs/tables/` (30 files)
-| File | Content |
-|---|---|
-| `classification_report.csv` | Precision, recall, F1 per class |
-| `classification_report_ada_boost_classifier.csv` | Precision, recall, F1 per class for one model |
-| `classification_report_decision_tree_classifier.csv` | Precision, recall, F1 per class for one model |
-| `classification_report_gradiant_boosting_classifier.csv` | Precision, recall, F1 per class for one model |
-| `classification_report_logistic_regression.csv` | Precision, recall, F1 per class for one model |
-| `classification_report_naive_bayes_classifier.csv` | Precision, recall, F1 per class for one model |
-| `classification_report_random_forest_classifier.csv` | Precision, recall, F1 per class for one model |
-| `correlation_matrix.csv` | Feature correlation / association matrix |
-| `cv_table.csv` | Cross-validation accuracy per fold |
-| `dataset_summary.csv` | Descriptive statistics |
-| `dtypes.csv` | Column names, types, non-null counts, unique counts |
-| `duplicates_unique.csv` | Unique values per column |
-| `eda21_gender_by_target.csv` | Crosstab by target (row percentages) |
-| `eda22_age_band_by_target.csv` | Crosstab by target (row percentages) |
-| `eda24_troponin_band_by_target.csv` | Crosstab / band table by target |
-| `eda25_feature_target_corr.csv` | Ranked feature-target association |
-| `eda26_age_bands.csv` | Counts and target rate by band |
-| `eda27_heart_rate_bands.csv` | Counts and target rate by band |
-| `eda28_troponin_bands.csv` | Counts and target rate by band |
-| `eda29_ck_mb_bands.csv` | Counts and target rate by band |
-| `eda30_rates_by_target.csv` | Target rate by group |
-| `feature_importance.csv` | Feature importance (or top TF-IDF terms) |
-| `group_means_by_target.csv` | Group means (or rates) by target |
-| `head.csv` | First 10 rows |
-| `learning_curve.csv` | Training / validation F1 by training-set size |
-| `missing_zero_counts.csv` | Missing values and zero counts per column |
-| `model_comparison.csv` | Accuracy, precision, recall, F1, ROC-AUC per model |
-| `outliers_iqr.csv` | IQR outlier counts per feature |
-| `tail.csv` | Last 10 rows |
-| `target_distribution.csv` | Target counts and percentages |
-### Other files in this folder
-| File | Content |
-|---|---|
-| `heart-attack-98.ipynb` | **The notebook** — 52 code cells, 0 markdown cells, executed, no errors |
-| `data/Medicaldataset.csv` | The dataset (1319 rows) |
-| `REPORT.md` | This report |
-| `README.md` | Short README with how to run and the results table |
-| `outputs/models/run_summary.txt` | One-page run summary |
----
-## 8. Limitations
-1. The six models carry no seed in this notebook, so a re-run can shift their scores slightly.
-2. No scaling or preprocessing: tree models do not need it, but Logistic Regression and Naive Bayes run on raw units.
-3. Heart rate has an extreme value (1111) and CK-MB reaches 300; outliers are kept as-is, matching the baseline pipeline.
-4. Single dataset, 1319 rows, no external test set; results do not generalise to other hospitals without validation.
-5. Not a medical device. This is a learning notebook and must not be used to diagnose or to make treatment decisions.
----
-## 9. How to run
-```bash
-# 1. Go to this folder
-cd 32-heart-attack-98
-# 2. Use the project Python environment
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-heart-attack-98.ipynb \
---output heart-attack-98.ipynb \
---ExecutePreprocessor.timeout=1800
-```
-The notebook reads `data/Medicaldataset.csv` (shipped in this folder). Running it regenerates all files under `outputs/figures/` and `outputs/tables/`.
+### 7.4 ROC curves
+
+![ROC curves](figures/fig_roc_curves.png)
+
+All four tied models sit close together at the top; Random Forest has the highest area (0.9954), followed by Gradient Boosting (0.9853), AdaBoost (0.9850) and XGBoost (0.9832). Logistic Regression (0.8885) and GaussianNB (0.8483) are clearly lower.
+
+### 7.5 Feature importances (Random Forest)
+
+| Feature | Importance |
+|---|---:|
+| Troponin | 0.5832 |
+| CK-MB | 0.2618 |
+| Age | 0.0549 |
+| Blood sugar | 0.0253 |
+| Systolic blood pressure | 0.0251 |
+| Diastolic blood pressure | 0.0215 |
+| Heart rate | 0.0206 |
+| Gender | 0.0076 |
+
+Troponin alone carries more than half the importance (0.5832); together with CK-MB (0.2618) the two cardiac markers account for 0.8450 of the total. Age is a distant third at 0.0549.
+
+![Feature importances](figures/fig_feature_importances.png)
+
+### 7.6 Exploratory graphs
+
+![Feature distributions](figures/fig_histograms.png)
+
+![Boxplots by target](figures/fig_boxplots.png)
+
+![Feature correlation with target](figures/fig_correlation.png)
+
+![Scatterplots](figures/fig_scatter.png)
+
+### 7.7 Clinical threshold checks
+
+Simple one-marker rules, tested directly against the outcome:
+
+| Rule | Rows | Positive share |
+|---|---:|---:|
+| Troponin above 0.4 | 219 | 0.9909 |
+| Troponin 0.4 or below | 1,100 | 0.5391 |
+| CK-MB above 5 | 379 | 0.9235 |
+| Blood sugar above 200 | 240 | 0.5792 |
+
+Troponin above 0.4 is a strong single rule (99.09% of those patients were positive), but troponin at or below 0.4 still leaves 53.91% positive — a single threshold cannot separate the groups, which is why the full model is needed. CK-MB above 5 is also strong (92.35% positive); blood sugar above 200 is weak (57.92% positive).
+
+## 8. Validation
+
+### 8.1 Cross-validation (Random Forest, 5-fold stratified, training set)
+
+| Fold | Accuracy |
+|---:|---:|
+| 1 | 0.9953 |
+| 2 | 0.9858 |
+| 3 | 0.9810 |
+| 4 | 0.9858 |
+| 5 | 0.9905 |
+| **Mean** | **0.9877** |
+| **Std** | **0.0048** |
+
+The cross-validated mean (0.9877) is close to the test accuracy (0.9848) and the fold-to-fold spread is small (std 0.0048), so the score is stable across splits rather than a lucky single split. Cross-validation was measured only for the best model; the other six models have no CV score in the notebook output.
+
+### 8.2 Train/test gap and fit verdict
+
+| Measure | Value |
+|---|---:|
+| Train accuracy (Random Forest) | 1.0000 |
+| Test accuracy (Random Forest) | 0.9848 |
+| Train minus test gap | 0.0152 |
+| Verdict (notebook rule) | fit looks balanced |
+
+The notebook's rule is: overfitting if the gap exceeds 0.10, underfitting if test accuracy is below 0.60, otherwise the fit looks balanced. The gap here is 0.0152, so the verdict is **fit looks balanced**. One honest caveat: the training accuracy of 1.0000 means the forest fits the training data perfectly, which is typical for unpruned trees. The small gap (0.0152) and the cross-validated mean (0.9877) are the evidence that this perfect training fit still generalises to unseen patients in this dataset.
+
+### 8.3 Baseline comparison
+
+| Model | Test accuracy |
+|---|---:|
+| Majority-class dummy (always predict positive) | 0.6136 |
+| Random Forest (best model) | 0.9848 |
+
+The best model beats the trivial baseline by 0.3712 — the score is earned by the features, not by the class balance.
+
+## 9. Final Prediction Demo + Verdict
+
+The notebook's last cell predicts three held-out test patients, one by one, and prints predicted vs. true for each:
+
+| Sample | Predicted | True | Result |
+|---:|---:|---:|---:|
+| 0 | 1 | 1 | CORRECT |
+| 1 | 0 | 0 | CORRECT |
+| 2 | 1 | 1 | CORRECT |
+
+**Demo result: 3 of 3 correct.**
+
+**Overall verdict:** the Random Forest model predicts heart-attack outcome on this dataset at 0.9848 test accuracy with a 5-fold CV mean of 0.9877, a balanced error profile (2 false positives, 2 false negatives out of 264), and a small train/test gap (0.0152). The result is strong but narrow: it is measured on one dataset of 1,319 patients, with troponin and CK-MB doing most of the work. It is a modelling result, not a clinical tool — see Section 10.
+
+## 10. Future Plan
+
+1. **External validation.** Test the model on patients from a different hospital and time period before trusting the 0.9848 figure outside this dataset.
+2. **Outlier handling.** Decide how to treat the extreme values (heart rate up to 1,111, CK-MB up to 300.00) — verify them, cap them, or model them explicitly — and measure whether the scores change.
+3. **Cross-validate every model.** The current notebook measures CV only for the winner; running 5-fold CV for all seven models would make the tie at 0.9848 fully comparable.
+4. **Tune the winner.** Grid-search the Random Forest (tree depth, minimum samples per leaf, number of trees) and check whether the train accuracy of 1.0000 can be lowered without losing test accuracy.
+5. **Calibration and thresholds.** Check whether the predicted probabilities are calibrated, and pick a decision threshold by clinical cost (a missed positive costs more than a false alarm) instead of the default 0.5.
+6. **Explainability.** Add per-patient explanations (for example SHAP values) so a prediction can be traced back to troponin, CK-MB and age for an individual patient.
+7. **More data and features.** Add further clinical measurements and a larger, more diverse patient sample; re-check the age-band and gender patterns on the larger sample.
+8. **No clinical use without review.** Any move toward real patient use needs clinical review, regulatory checks and a prospective study — none of that is part of this notebook.
+
+## 11. References
+
+- Pedregosa, F. et al. Scikit-learn: Machine Learning in Python. https://scikit-learn.org/stable/ — used for the train/test split, cross-validation, all models except XGBoost, and all metrics.
+- Chen, T. and Guestrin, C. XGBoost: A Scalable Tree Boosting System. https://xgboost.readthedocs.io/ — used for the XGBoost classifier.
+- McKinney, W. pandas: data structures for data analysis. https://pandas.pydata.org/docs/ — used for data loading, cleaning and analysis.
+- Hunter, J. D. Matplotlib: A 2D graphics environment. https://matplotlib.org/stable/ — used for all figures.
+- Waskom, M. seaborn: statistical data visualization. https://seaborn.pydata.org/ — used for the boxplots, scatterplots and the confusion-matrix heatmap.
+- Harris, C. R. et al. NumPy. https://numpy.org/doc/ — used for numerical work throughout the notebook.
+- Dataset file used by the notebook: `Medicaldataset.csv` (1,319 rows, 9 columns), as described in Section 6.
+
+## 12. Reproducibility
+
+- **Notebook:** `32-heart-attack-98-github.ipynb` — 34 code cells, 0 markdown cells, 0 comments, 0 error outputs. Every cell was executed end to end; the last cell is the 3-sample prediction demo (3/3 correct).
+- **Data:** the file `Medicaldataset.csv` (1,319 rows, 9 columns) must be present where the notebook looks for it. The notebook searches a small list of candidate locations by file name and loads the first copy found.
+- **Environment:** Python 3.12, pandas, NumPy, matplotlib, seaborn, scikit-learn, XGBoost. The notebook sets `random_state=42` everywhere a random choice is made (split, cross-validation folds, all models that accept it), so re-running it on the same data file gives the same numbers.
+- **Split:** stratified 80/20 split — 1,055 training rows, 264 test rows.
+- **Results file:** the notebook writes `results_summary.csv` with one row per model (test accuracy, precision, recall, F1, ROC-AUC, CV score). Every number in Section 7 matches that file and the stored notebook outputs exactly.
+- **Figures:** the executed notebook stores no image outputs (it uses the non-interactive Agg backend), so the PNGs in `figures/` were rendered by running the notebook's own plotting cells against the same data file, with the same code and the same settings. Re-running the notebook's model cells gives the same metrics (Random Forest 0.9848 test accuracy, 0.9954 ROC-AUC; feature importances Troponin 0.5832, CK-MB 0.2618), confirming the figures match the stored outputs.
